@@ -14,12 +14,11 @@ readonly KEYCLOAK_RESOURCE
 # for keycloak cluster
 readonly GO_TEMPLATE='
   {{- range .items }}
-    {{- if not .status }}0{{- end }}
-    {{- if not .status.conditions}}0{{- end }}
-    {{- with .status.conditions }}
-      {{- if ne (index . 0).status "True" }}0{{- end }}
-      {{- if ne (index . 0).type "'"${STATUS_TYPE}"'" }}0{{- end }}
-    {{- end }}
+    {{- $gen := .metadata.generation }}{{- $ok := false }}
+    {{- with .status }}{{- range .conditions }}
+      {{- if and (eq .type "'"${STATUS_TYPE}"'") (eq .status "True") (or (not .observedGeneration) (eq .observedGeneration $gen)) }}{{- $ok = true }}{{- end }}
+    {{- end }}{{- end }}
+    {{- if not $ok }}0{{- end }}
   {{- end -}}
 '
 
